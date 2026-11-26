@@ -4,7 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#090d16" />
-  <title>ویجت ساعت استراتژی زمانی پورصمدی</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ساعت زمانی" />
+  <link id="dynamicFavicon" rel="icon" type="image/png" />
+  <link id="dynamicAppleIcon" rel="apple-touch-icon" />
+  <title>ساعت زمانی پورصمدی + حلقه سشن‌های بازار (Market Clock)</title>
   <style>
     :root {
       --bg: #090d16;
@@ -34,20 +39,20 @@
       overscroll-behavior: none;
     }
 
-    /* حالت عادی و حالت ویجت جمع‌وجور (Compact Widget Mode) */
     body.widget-mode {
       background: transparent;
     }
 
     body.widget-mode .topbar,
-    body.widget-mode .manage-section,
+    body.widget-mode .main-tabs,
+    body.widget-mode .tab-panel,
     body.widget-mode .legend {
       display: none !important;
     }
 
     body.widget-mode .app {
       padding: 4px;
-      max-width: 360px;
+      max-width: 370px;
     }
 
     body.widget-mode .clock-stage {
@@ -55,11 +60,11 @@
       padding: 10px 8px;
       border-radius: 22px;
       border: 1.5px solid #334155;
-      background: rgba(9, 13, 22, 0.94);
+      background: rgba(9, 13, 22, 0.95);
     }
 
     body.widget-mode .clock-wrapper {
-      max-width: 240px;
+      max-width: 260px;
     }
 
     body.widget-mode .status-strip {
@@ -68,9 +73,9 @@
     }
 
     .app {
-      max-width: 680px;
+      max-width: 740px;
       margin: 0 auto;
-      padding: 10px 12px 50px;
+      padding: 10px 12px 60px;
     }
 
     .topbar {
@@ -142,7 +147,7 @@
       flex-direction: column;
       align-items: center;
       position: relative;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .widget-toggle-fab {
@@ -161,7 +166,7 @@
 
     .clock-wrapper {
       width: 100%;
-      max-width: 320px;
+      max-width: 340px;
       aspect-ratio: 1 / 1;
       position: relative;
     }
@@ -175,7 +180,7 @@
     .status-strip {
       width: 100%;
       margin-top: 10px;
-      background: rgba(9, 13, 22, 0.82);
+      background: rgba(9, 13, 22, 0.85);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 9px 12px;
@@ -213,13 +218,39 @@
       color: var(--gold);
     }
 
+    .session-chips {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .sess-chip {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sess-chip.open {
+      color: #fff;
+      border-color: rgba(255,255,255,0.28);
+      font-weight: 700;
+    }
+
     .legend {
       display: flex;
       gap: 10px;
       justify-content: center;
       flex-wrap: wrap;
       margin-top: 8px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: var(--muted);
     }
 
@@ -234,6 +265,41 @@
       height: 9px;
       border-radius: 50%;
       display: inline-block;
+    }
+
+    .main-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px;
+      margin-bottom: 10px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
     }
 
     .card {
@@ -251,6 +317,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .form-grid {
@@ -308,20 +376,133 @@
       height: 28px;
       border-radius: 4px;
     }
+
+    .news-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .news-filters {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: rgba(2, 132, 199, 0.25);
+      border-color: #0ea5e9;
+      color: #7dd3fc;
+    }
+
+    .filter-chip.red-active {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    .news-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--red);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .news-item.med { border-right-color: var(--gold); }
+    .news-item.low { border-right-color: #64748b; }
+    .news-item.passed { opacity: 0.65; }
+
+    .news-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .curr-tag {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .impact-high { background: rgba(239, 68, 68, 0.2); color: #f87171; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
+    .impact-med { background: rgba(245, 158, 11, 0.2); color: #fbbf24; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
+    .impact-low { background: rgba(148, 163, 184, 0.16); color: #94a3b8; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
+
+    .news-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 6px;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .news-metrics {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+      color: var(--muted);
+      direction: ltr;
+      justify-content: flex-start;
+    }
+
+    .news-status-bar {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: var(--panel-2);
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+    }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="topbar">
       <div class="title-group">
-        <h1>ساعت زمانی پورصمدی (ویجت)</h1>
-        <p id="modeSubText">آماده تبدیل به ویجت اندروید + هشدار شروع بازه</p>
+        <h1>ساعت زمانی پورصمدی + Market Clock</h1>
+        <p>حلقه بیرونی: استراتژی زمانی | حلقه‌های داخلی رنگی: سشن‌های بازار</p>
       </div>
       <div class="controls-row">
-        <button id="modeToggleBtn" class="btn" type="button">۲۴ ساعته</button>
         <button id="soundBtn" class="btn" type="button">🔕 زنگ خاموش</button>
         <button id="notifBtn" class="btn" type="button">🔔 مجوز اعلان</button>
         <button id="testAlertBtn" class="btn primary" type="button">تست هشدار</button>
+        <button id="installAppBtn" class="btn primary" type="button" style="display:none;">📲 نصب اپ</button>
       </div>
     </div>
 
@@ -332,43 +513,62 @@
         <svg id="analogClock" viewBox="0 0 400 400">
           <defs>
             <radialGradient id="dialGrad" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#182338" />
-              <stop offset="85%" stop-color="#0d1424" />
+              <stop offset="0%" stop-color="#151f33" />
+              <stop offset="85%" stop-color="#0b111e" />
               <stop offset="100%" stop-color="#070b14" />
             </radialGradient>
           </defs>
 
-          <circle cx="200" cy="200" r="192" fill="#1e293b" stroke="#334155" stroke-width="2" />
-          <circle cx="200" cy="200" r="182" fill="url(#dialGrad)" stroke="#263248" stroke-width="2" />
+          <!-- بدنه و قاب ساعت -->
+          <circle cx="200" cy="200" r="194" fill="#1e293b" stroke="#334155" stroke-width="2" />
+          <circle cx="200" cy="200" r="186" fill="url(#dialGrad)" stroke="#263248" stroke-width="1.5" />
 
-          <g id="sectorsLayer"></g>
+          <!-- لایه ۱ (حلقه بیرونی): قطاع‌های استراتژی زمانی پورصمدی -->
+          <g id="strategySectorsLayer"></g>
 
-          <circle cx="200" cy="200" r="126" fill="rgba(9, 13, 22, 0.76)" stroke="#1e293b" stroke-width="1.5" />
+          <!-- مرز جداکننده حلقه استراتژی زمانی و حلقه‌های سشن -->
+          <circle cx="200" cy="200" r="144" fill="rgba(9, 13, 22, 0.72)" stroke="#263248" stroke-width="1.2" />
+
+          <!-- لایه ۲ (حلقه‌های داخلی هم‌مرکز شبیه Market Clock): سشن‌های بازار با رنگ‌های مجزا -->
+          <g id="marketSessionsLayer"></g>
+
+          <!-- صفحه مرکزی ساعت -->
+          <circle cx="200" cy="200" r="98" fill="#090d16" stroke="#1e293b" stroke-width="1.5" />
+
+          <!-- درجه‌بندی و اعداد ۲۴ ساعته -->
           <g id="ticksLayer"></g>
 
-          <rect x="136" y="232" width="128" height="32" rx="7" fill="#090d16" stroke="#263248" stroke-width="1.2" />
-          <text id="innerDigitalTime" x="200" y="253" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="16" font-weight="bold">--:--:--</text>
-          <text x="200" y="148" text-anchor="middle" fill="#64748b" font-size="11" font-weight="bold">POURSAMADI TIME</text>
+          <!-- نمایشگر دیجیتال داخل صفحه ساعت -->
+          <rect x="142" y="226" width="116" height="28" rx="6" fill="#0f172a" stroke="#263248" stroke-width="1" />
+          <text id="innerDigitalTime" x="200" y="245" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="14.5" font-weight="bold">--:--:--</text>
+          <text x="200" y="156" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="bold">POURSAMADI TIME</text>
 
+          <!-- عقربه‌ها -->
           <g id="handsLayer">
-            <line id="hourHand" x1="200" y1="212" x2="200" y2="112" stroke="#f8fafc" stroke-width="6.5" stroke-linecap="round" />
-            <line id="minuteHand" x1="200" y1="216" x2="200" y2="74" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
-            <line id="secondHand" x1="200" y1="226" x2="200" y2="56" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round" />
-            <circle cx="200" cy="200" r="7" fill="#f59e0b" stroke="#090d16" stroke-width="2" />
+            <line id="hourHand" x1="200" y1="210" x2="200" y2="122" stroke="#f8fafc" stroke-width="6" stroke-linecap="round" />
+            <line id="minuteHand" x1="200" y1="214" x2="200" y2="82" stroke="#38bdf8" stroke-width="3.6" stroke-linecap="round" />
+            <line id="secondHand" x1="200" y1="222" x2="200" y2="62" stroke="#ef4444" stroke-width="1.6" stroke-linecap="round" />
+            <circle cx="200" cy="200" r="6.5" fill="#f59e0b" stroke="#090d16" stroke-width="2" />
           </g>
         </svg>
       </div>
 
+      <!-- وضعیت لحظه‌ای سشن‌های بازار (حلقه داخلی) -->
+      <div id="sessionChips" class="session-chips"></div>
+
+      <!-- راهنمای رنگ حلقه‌ها -->
       <div class="legend">
-        <span><i class="dot" style="background:#10b981;"></i> بازه فعال</span>
-        <span><i class="dot" style="background:#0ea5e9;"></i> بازه تعریف‌شده</span>
-        <span><i class="dot" style="background:#f59e0b;"></i> هشدار ۵ دقیقه قبل</span>
+        <span><i class="dot" style="background:#10b981;"></i> حلقه بیرونی: بازه زمانی پورصمدی</span>
+        <span><i class="dot" style="background:#3b82f6;"></i> حلقه داخلی ۱: لندن</span>
+        <span><i class="dot" style="background:#f59e0b;"></i> حلقه داخلی ۲: نیویورک</span>
+        <span><i class="dot" style="background:#a855f7;"></i> حلقه داخلی ۳: توکیو / سیدنی</span>
       </div>
 
+      <!-- نوار وضعیت بازه استراتژی زمانی پورصمدی -->
       <div class="status-strip">
         <div>
-          <span id="statusBadge" class="status-badge">خارج از بازه</span>
-          <div id="statusDetail" style="font-size:0.78rem; color:#cbd5e1; margin-top:3px;">در انتظار شروع بازه بعدی</div>
+          <span id="statusBadge" class="status-badge">خارج از بازه زمانی</span>
+          <div id="statusDetail" style="font-size:0.78rem; color:#cbd5e1; margin-top:3px;">در انتظار رسیدن عقربه به بازه بعدی</div>
         </div>
         <div style="text-align:left;">
           <div style="font-size:0.68rem; color:var(--muted);">شمارش معکوس</div>
@@ -377,35 +577,191 @@
       </div>
     </div>
 
-    <div class="manage-section">
+    <div class="main-tabs">
+      <button class="tab-btn active" data-panel="slots" type="button">⏰ بازه‌های زمانی پورصمدی</button>
+      <button class="tab-btn" data-panel="news" type="button">📰 تقویم زنده اخبار فارکس</button>
+    </div>
+
+    <!-- تب ۱: بازه‌های استراتژی زمانی پورصمدی (حلقه بیرونی) -->
+    <div id="panel-slots" class="tab-panel active">
       <div class="card">
         <div class="card-title">
-          <span>افزودن قطاع زمانی به ساعت</span>
+          <span>افزودن بازه استراتژی زمانی (حلقه بیرونی ساعت)</span>
           <button id="resetBtn" class="btn" type="button" style="padding:4px 8px; font-size:0.72rem;">پیش‌فرض‌ها</button>
         </div>
         <div class="form-grid">
-          <input id="slotTitle" type="text" placeholder="نام بازه (مثلاً لندن)" />
+          <input id="slotTitle" type="text" placeholder="عنوان بازه (مثلاً بازه صبح)" />
           <input id="slotStart" type="time" value="12:00" />
           <input id="slotEnd" type="time" value="13:30" />
           <select id="slotColor">
             <option value="#0ea5e9">آبی فیروزه‌ای</option>
             <option value="#10b981">سبز زمردی</option>
             <option value="#f59e0b">طلایی</option>
-            <option value="#a855f7">بنفش</option>
+            <option value="#ec4899">صورتی / سرخابی</option>
           </select>
           <button id="addBtn" class="btn primary" type="button">+ افزودن</button>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>بازه‌های روی صفحه ساعت</span></div>
+        <div class="card-title"><span>بازه‌های استراتژی زمانی ثبت‌شده</span></div>
         <div id="slotList" class="slot-list"></div>
+      </div>
+    </div>
+
+    <!-- تب ۲: تقویم زنده اخبار فارکس -->
+    <div id="panel-news" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>تقویم اقتصادی زنده (Forex Factory)</span>
+          <button id="refreshNewsBtn" class="btn primary" type="button" style="padding:5px 10px; font-size:0.74rem;">🔄 دریافت اخبار زنده</button>
+        </div>
+
+        <div class="news-toolbar">
+          <div class="news-filters" id="dayFilterGroup">
+            <button class="filter-chip active" data-day="TODAY" type="button">📅 فقط امروز</button>
+            <button class="filter-chip" data-day="WEEK" type="button">🗓 کل هفته</button>
+          </div>
+          <div class="news-filters" id="currFilterGroup">
+            <button class="filter-chip red-active" data-curr="ALL" type="button">همه ارزها</button>
+            <button class="filter-chip" data-curr="USD" type="button">USD</button>
+            <button class="filter-chip" data-curr="EUR" type="button">EUR</button>
+            <button class="filter-chip" data-curr="GBP" type="button">GBP</button>
+          </div>
+        </div>
+
+        <div id="newsFeedStatus" class="news-status-bar">
+          در حال اتصال به فید تقویم اقتصادی...
+        </div>
+
+        <div id="newsList"></div>
       </div>
     </div>
   </div>
 
   <script>
-    // پشتیبانی از پارامتر ?widget=1 برای بارگذاری مستقیم در حالت ویجت اندروید
+    // تولید آیکون اختصاصی گرافیکی (ساعت آنالوگ + حلقه‌های رنگی سشن) در سایزهای 192 و 512 برای نصب PWA
+    (function setupPWAIconsAndManifest() {
+      function createClockIconDataUrl(size) {
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const c = size / 2;
+
+        // پس‌زمینه گرد تیره
+        const bgGrad = ctx.createRadialGradient(c, c, size * 0.05, c, c, size * 0.5);
+        bgGrad.addColorStop(0, "#162238");
+        bgGrad.addColorStop(1, "#090d16");
+        ctx.fillStyle = bgGrad;
+        ctx.beginPath();
+        ctx.arc(c, c, size * 0.48, 0, Math.PI * 2);
+        ctx.fill();
+
+        // قاب بیرونی طلایی/آبی
+        ctx.lineWidth = size * 0.025;
+        ctx.strokeStyle = "#334155";
+        ctx.stroke();
+
+        // کمان استراتژی زمانی (سبز زمردی)
+        ctx.beginPath();
+        ctx.arc(c, c, size * 0.39, -Math.PI * 0.35, Math.PI * 0.25);
+        ctx.lineWidth = size * 0.055;
+        ctx.strokeStyle = "#10b981";
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        // کمان سشن لندن (آبی)
+        ctx.beginPath();
+        ctx.arc(c, c, size * 0.31, -Math.PI * 0.55, Math.PI * 0.15);
+        ctx.lineWidth = size * 0.04;
+        ctx.strokeStyle = "#3b82f6";
+        ctx.stroke();
+
+        // کمان سشن نیویورک (نارنجی طلایی)
+        ctx.beginPath();
+        ctx.arc(c, c, size * 0.24, -Math.PI * 0.1, Math.PI * 0.65);
+        ctx.lineWidth = size * 0.04;
+        ctx.strokeStyle = "#f59e0b";
+        ctx.stroke();
+
+        // عقربه ساعت‌شمار
+        ctx.beginPath();
+        ctx.moveTo(c, c);
+        ctx.lineTo(c - size * 0.13, c - size * 0.11);
+        ctx.lineWidth = size * 0.032;
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        // عقربه دقیقه‌شمار
+        ctx.beginPath();
+        ctx.moveTo(c, c);
+        ctx.lineTo(c + size * 0.17, c - size * 0.16);
+        ctx.lineWidth = size * 0.024;
+        ctx.strokeStyle = "#38bdf8";
+        ctx.stroke();
+
+        // نقطه مرکزی طلایی
+        ctx.beginPath();
+        ctx.arc(c, c, size * 0.035, 0, Math.PI * 2);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fill();
+
+        return canvas.toDataURL("image/png");
+      }
+
+      const icon192 = createClockIconDataUrl(192);
+      const icon512 = createClockIconDataUrl(512);
+
+      document.getElementById("dynamicFavicon").href = icon192;
+      document.getElementById("dynamicAppleIcon").href = icon192;
+
+      const manifestObj = {
+        name: "ساعت زمانی پورصمدی + Market Clock",
+        short_name: "ساعت زمانی",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#090d16",
+        theme_color: "#090d16",
+        orientation: "portrait",
+        icons: [
+          { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+          { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
+      const manifestLink = document.createElement("link");
+      manifestLink.rel = "manifest";
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+
+      if ("serviceWorker" in navigator) {
+        const swCode = "self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(clients.claim()));self.addEventListener('fetch',e=>{});";
+        navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: "application/javascript" }))).catch(() => {});
+      }
+
+      let deferredInstallPrompt = null;
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btn = document.getElementById("installAppBtn");
+        if (btn) btn.style.display = "inline-block";
+      });
+
+      const installBtn = document.getElementById("installAppBtn");
+      if (installBtn) {
+        installBtn.addEventListener("click", async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          installBtn.style.display = "none";
+        });
+      }
+    })();
+
     if (new URLSearchParams(window.location.search).get("widget") === "1") {
       document.body.classList.add("widget-mode");
     }
@@ -415,21 +771,79 @@
       this.textContent = document.body.classList.contains("widget-mode") ? "خروج از ویجت" : "حالت ویجت";
     });
 
-    const defaultWindows = [
-      { id: 1, title: "بازه سشن لندن", start: "11:30", end: "13:00", color: "#0ea5e9" },
-      { id: 2, title: "بازه میانی اروپا", start: "14:30", end: "15:30", color: "#a855f7" },
-      { id: 3, title: "همپوشانی لندن و نیویورک", start: "16:30", end: "18:30", color: "#10b981" },
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.panel).classList.add("active");
+      });
+    });
+
+    // ۱) بازه‌های استراتژی زمانی پورصمدی (حلقه بیرونی ساعت: شعاع 146 تا 184)
+    const defaultStrategyWindows = [
+      { id: 1, title: "بازه آغازین سشن لندن", start: "11:30", end: "13:00", color: "#0ea5e9" },
+      { id: 2, title: "بازه میانی اروپا", start: "14:30", end: "15:30", color: "#ec4899" },
+      { id: 3, title: "بازه طلایی نیویورک", start: "16:30", end: "18:30", color: "#10b981" },
       { id: 4, title: "بازه پایانی نیویورک", start: "21:00", end: "22:30", color: "#f59e0b" }
     ];
 
-    let windows = JSON.parse(JSON.stringify(defaultWindows));
-    let is24HourDial = true;
+    // ۲) سشن‌های ثابت بازار به وقت محلی ایران (حلقه‌های رنگی داخلی شبیه Market Clock زیر بازه‌های استراتژی زمانی)
+    // در جاهایی که کمان لندن و نیویورک روی دو رینگ مجزا کنار هم قرار می‌گیرند، همپوشانی (16:30 تا 20:30) کاملاً بصری دیده می‌شود
+    const marketSessions = [
+      {
+        name: "لندن (London)",
+        shortName: "LDN",
+        start: "11:30",
+        end: "20:30",
+        color: "#3b82f6",
+        rOuter: 141,
+        rInner: 129
+      },
+      {
+        name: "نیویورک (New York)",
+        shortName: "NYC",
+        start: "16:30",
+        end: "01:30",
+        color: "#f59e0b",
+        rOuter: 126,
+        rInner: 114
+      },
+      {
+        name: "توکیو / آسیا (Tokyo)",
+        shortName: "TYO",
+        start: "03:30",
+        end: "12:30",
+        color: "#a855f7",
+        rOuter: 111,
+        rInner: 100
+      }
+    ];
+
+    let windows = JSON.parse(JSON.stringify(defaultStrategyWindows));
     let soundOn = false;
     const firedAlerts = new Set();
 
     function toSec(hhmm) {
       const [h, m] = hhmm.split(":").map(Number);
       return h * 3600 + m * 60;
+    }
+
+    function isTimeInRange(nowSec, startStr, endStr) {
+      const s = toSec(startStr);
+      const e = toSec(endStr);
+      if (s === e) return false;
+      return s < e ? (nowSec >= s && nowSec <= e) : (nowSec >= s || nowSec <= e);
+    }
+
+    function getRemainingInRange(nowSec, endStr) {
+      const e = toSec(endStr);
+      return nowSec <= e ? e - nowSec : (86400 - nowSec) + e;
+    }
+
+    function getUntilStart(nowSec, startStr) {
+      const s = toSec(startStr);
+      return s >= nowSec ? s - nowSec : (86400 - nowSec) + s;
     }
 
     function fmtDur(sec) {
@@ -440,7 +854,6 @@
       return `${h}:${m}:${s}`;
     }
 
-    // زنگ هشدار چندنغمه‌ای + ویبره گوشی
     function triggerAlarm(title, bodyText, isMainStart = true) {
       if (navigator.vibrate) {
         navigator.vibrate(isMainStart ? [300, 120, 300, 120, 450] : [200, 100, 200]);
@@ -468,11 +881,7 @@
 
       if ("Notification" in window && Notification.permission === "granted") {
         try {
-          new Notification(title, {
-            body: bodyText,
-            tag: "poursamadi-time-alert",
-            renotify: true
-          });
+          new Notification(title, { body: bodyText, tag: "poursamadi-time-alert", renotify: true });
         } catch (e) {}
       }
     }
@@ -496,15 +905,8 @@
     document.getElementById("testAlertBtn").addEventListener("click", () => {
       const prev = soundOn;
       soundOn = true;
-      triggerAlarm("⏰ شروع بازه معاملاتی", "عقربه وارد قطاع زمانی پورصمدی شد!", true);
+      triggerAlarm("⏰ شروع بازه معاملاتی", "عقربه وارد بازه زمانی پورصمدی شد!", true);
       soundOn = prev;
-    });
-
-    document.getElementById("modeToggleBtn").addEventListener("click", function () {
-      is24HourDial = !is24HourDial;
-      this.textContent = is24HourDial ? "۲۴ ساعته" : "۱۲ ساعته";
-      drawDialTicks();
-      updateClock();
     });
 
     function polarToCartesian(cx, cy, r, angleDeg) {
@@ -512,7 +914,7 @@
       return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
     }
 
-    function describeSector(cx, cy, rOuter, rInner, startAngle, endAngle) {
+    function describeArcBand(cx, cy, rOuter, rInner, startAngle, endAngle) {
       let sweep = endAngle - startAngle;
       if (sweep < 0) sweep += 360;
       if (sweep === 0) return "";
@@ -524,59 +926,119 @@
       return `M ${p1.x} ${p1.y} A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${p2.x} ${p2.y} L ${p3.x} ${p3.y} A ${rInner} ${rInner} 0 ${largeArc} 0 ${p4.x} ${p4.y} Z`;
     }
 
+    function secToAngle24(sec) {
+      return ((sec % 86400) / 86400) * 360;
+    }
+
     function drawDialTicks() {
       const layer = document.getElementById("ticksLayer");
       layer.innerHTML = "";
-      const totalHours = is24HourDial ? 24 : 12;
-      const totalTicks = is24HourDial ? 48 : 60;
 
-      for (let i = 0; i < totalTicks; i++) {
-        const angle = (i / totalTicks) * 360;
-        const isMajor = is24HourDial ? i % 2 === 0 : i % 5 === 0;
-        const p1 = polarToCartesian(200, 200, isMajor ? 166 : 173, angle);
-        const p2 = polarToCartesian(200, 200, 180, angle);
+      for (let i = 0; i < 48; i++) {
+        const angle = (i / 48) * 360;
+        const isMajor = i % 2 === 0;
+        const p1 = polarToCartesian(200, 200, isMajor ? 176 : 181, angle);
+        const p2 = polarToCartesian(200, 200, 186, angle);
         const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
         line.setAttribute("x1", p1.x);
         line.setAttribute("y1", p1.y);
         line.setAttribute("x2", p2.x);
         line.setAttribute("y2", p2.y);
-        line.setAttribute("stroke", isMajor ? "#94a3b8" : "#334155");
-        line.setAttribute("stroke-width", isMajor ? "2" : "1");
+        line.setAttribute("stroke", isMajor ? "#cbd5e1" : "#475569");
+        line.setAttribute("stroke-width", isMajor ? "1.8" : "1");
         layer.appendChild(line);
       }
 
-      for (let h = 0; h < totalHours; h++) {
-        const angle = (h / totalHours) * 360;
-        const label = is24HourDial ? String(h).padStart(2, "0") : String(h === 0 ? 12 : h);
-        const pos = polarToCartesian(200, 200, 150, angle);
+      for (let h = 0; h < 24; h++) {
+        const angle = (h / 24) * 360;
+        const pos = polarToCartesian(200, 200, 164, angle);
         const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
         txt.setAttribute("x", pos.x);
-        txt.setAttribute("y", pos.y + 4);
+        txt.setAttribute("y", pos.y + 3.5);
         txt.setAttribute("text-anchor", "middle");
-        txt.setAttribute("fill", h % 3 === 0 ? "#f8fafc" : "#94a3b8");
-        txt.setAttribute("font-size", is24HourDial ? "10.5" : "13");
+        txt.setAttribute("fill", h % 3 === 0 ? "#ffffff" : "#cbd5e1");
+        txt.setAttribute("font-size", "10");
         txt.setAttribute("font-weight", h % 3 === 0 ? "bold" : "normal");
         txt.setAttribute("font-family", "monospace");
-        txt.textContent = label;
+        txt.textContent = String(h).padStart(2, "0");
         layer.appendChild(txt);
       }
     }
 
-    function secToAngle(sec) {
-      return is24HourDial ? ((sec % 86400) / 86400) * 360 : ((sec % 43200) / 43200) * 360;
+    // رسم حلقه‌های سشن بازار زیر حلقه استراتژی زمانی (شبیه Market Clock)
+    function renderMarketSessions(nowSec) {
+      const layer = document.getElementById("marketSessionsLayer");
+      layer.innerHTML = "";
+
+      marketSessions.forEach((sess) => {
+        const sAngle = secToAngle24(toSec(sess.start));
+        const eAngle = secToAngle24(toSec(sess.end));
+        const isOpen = isTimeInRange(nowSec, sess.start, sess.end);
+
+        // رینگ پس‌زمینه کم‌رنگ کل دایره برای تفکیک مسیر هر سشن
+        const track = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        track.setAttribute("cx", "200");
+        track.setAttribute("cy", "200");
+        track.setAttribute("r", String((sess.rOuter + sess.rInner) / 2));
+        track.setAttribute("fill", "none");
+        track.setAttribute("stroke", sess.color);
+        track.setAttribute("stroke-opacity", "0.10");
+        track.setAttribute("stroke-width", String(sess.rOuter - sess.rInner));
+        layer.appendChild(track);
+
+        // کمان رنگی سشن معاملاتی
+        const arc = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        arc.setAttribute("d", describeArcBand(200, 200, sess.rOuter, sess.rInner, sAngle, eAngle));
+        arc.setAttribute("fill", sess.color);
+        arc.setAttribute("fill-opacity", isOpen ? "0.78" : "0.34");
+        arc.setAttribute("stroke", sess.color);
+        arc.setAttribute("stroke-width", isOpen ? "1.4" : "0.7");
+        layer.appendChild(arc);
+
+        // برچسب کوتاه سشن روی میانه کمان
+        let sweep = eAngle - sAngle;
+        if (sweep < 0) sweep += 360;
+        const midAngle = (sAngle + sweep / 2) % 360;
+        const labelPos = polarToCartesian(200, 200, (sess.rOuter + sess.rInner) / 2, midAngle);
+        const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        lbl.setAttribute("x", labelPos.x);
+        lbl.setAttribute("y", labelPos.y + 3);
+        lbl.setAttribute("text-anchor", "middle");
+        lbl.setAttribute("fill", "#ffffff");
+        lbl.setAttribute("font-size", "7.8");
+        lbl.setAttribute("font-weight", "bold");
+        lbl.setAttribute("font-family", "monospace");
+        lbl.textContent = sess.shortName;
+        layer.appendChild(lbl);
+      });
+
+      // نمایش چیپ‌های وضعیت باز/بسته بودن سشن‌ها زیر ساعت
+      const chipsBox = document.getElementById("sessionChips");
+      const openList = marketSessions.filter((s) => isTimeInRange(nowSec, s.start, s.end));
+      const isLdnNycOverlap = openList.some((s) => s.shortName === "LDN") && openList.some((s) => s.shortName === "NYC");
+
+      chipsBox.innerHTML = marketSessions
+        .map((s) => {
+          const open = isTimeInRange(nowSec, s.start, s.end);
+          return `<span class="sess-chip ${open ? "open" : ""}" style="${open ? `box-shadow:0 0 8px ${s.color}55;` : ""}">
+            <i class="dot" style="background:${s.color};"></i> ${s.name}: ${open ? "باز" : "بسته"}
+          </span>`;
+        })
+        .join("") + (isLdnNycOverlap ? `<span class="sess-chip open" style="border-color:#10b981; color:#34d399;">⚡ همپوشانی لندن و نیویورک</span>` : "");
     }
 
-    function renderSectors(nowSec) {
-      const sectorsLayer = document.getElementById("sectorsLayer");
+    // رسم قطاع‌های استراتژی زمانی پورصمدی در حلقه بیرونی (شعاع 146 تا 185)
+    function renderStrategySectors(nowSec) {
+      const sectorsLayer = document.getElementById("strategySectorsLayer");
       sectorsLayer.innerHTML = "";
       windows.forEach((w) => {
         const sSec = toSec(w.start);
         const eSec = toSec(w.end);
-        const isLive = nowSec >= sSec && nowSec <= eSec;
+        const isLive = isTimeInRange(nowSec, w.start, w.end);
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", describeSector(200, 200, 180, 128, secToAngle(sSec), secToAngle(eSec)));
+        path.setAttribute("d", describeArcBand(200, 200, 185, 146, secToAngle24(sSec), secToAngle24(eSec)));
         path.setAttribute("fill", isLive ? "#10b981" : w.color);
-        path.setAttribute("fill-opacity", isLive ? "0.45" : "0.24");
+        path.setAttribute("fill-opacity", isLive ? "0.48" : "0.26");
         path.setAttribute("stroke", isLive ? "#34d399" : w.color);
         path.setAttribute("stroke-width", isLive ? "2" : "1");
         sectorsLayer.appendChild(path);
@@ -587,7 +1049,7 @@
       const list = document.getElementById("slotList");
       const sorted = [...windows].sort((a, b) => toSec(a.start) - toSec(b.start));
       list.innerHTML = sorted.map((w) => {
-        const active = nowSec >= toSec(w.start) && nowSec <= toSec(w.end);
+        const active = isTimeInRange(nowSec, w.start, w.end);
         return `
           <div class="slot-item ${active ? "is-active" : ""}">
             <div class="slot-info">
@@ -620,7 +1082,7 @@
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
-      windows = JSON.parse(JSON.stringify(defaultWindows));
+      windows = JSON.parse(JSON.stringify(defaultStrategyWindows));
       updateClock();
     });
 
@@ -634,9 +1096,7 @@
 
       document.getElementById("innerDigitalTime").textContent = now.toTimeString().slice(0, 8);
 
-      const hourAngle = is24HourDial
-        ? ((nowSec % 86400) / 86400) * 360
-        : (((h % 12) * 3600 + m * 60 + s) / 43200) * 360;
+      const hourAngle = ((nowSec % 86400) / 86400) * 360;
       const minAngle = ((m * 60 + s) / 3600) * 360;
       const secAngle = (s / 60) * 360;
 
@@ -644,19 +1104,20 @@
       document.getElementById("minuteHand").setAttribute("transform", `rotate(${minAngle} 200 200)`);
       document.getElementById("secondHand").setAttribute("transform", `rotate(${secAngle} 200 200)`);
 
-      renderSectors(nowSec);
+      renderStrategySectors(nowSec);
+      renderMarketSessions(nowSec);
       renderSlotList(nowSec);
 
       const badge = document.getElementById("statusBadge");
       const detail = document.getElementById("statusDetail");
       const cd = document.getElementById("countdownVal");
 
-      const activeWin = windows.find((w) => nowSec >= toSec(w.start) && nowSec <= toSec(w.end));
+      const activeWin = windows.find((w) => isTimeInRange(nowSec, w.start, w.end));
       if (activeWin) {
         badge.className = "status-badge live";
-        badge.textContent = "بازه فعال است";
+        badge.textContent = "بازه زمانی فعال است";
         detail.textContent = `${activeWin.title} (${activeWin.start} تا ${activeWin.end})`;
-        cd.textContent = fmtDur(toSec(activeWin.end) - nowSec);
+        cd.textContent = fmtDur(getRemainingInRange(nowSec, activeWin.end));
 
         const startKey = `start-${activeWin.id}-${dayKey}`;
         if (!firedAlerts.has(startKey)) {
@@ -667,7 +1128,7 @@
       }
 
       const upcoming = windows
-        .map((w) => ({ ...w, diff: toSec(w.start) - nowSec }))
+        .map((w) => ({ ...w, diff: getUntilStart(nowSec, w.start) }))
         .filter((w) => w.diff > 0)
         .sort((a, b) => a.diff - b.diff)[0];
 
@@ -682,21 +1143,141 @@
           }
         } else {
           badge.className = "status-badge";
-          badge.textContent = "در انتظار قطاع بعدی";
+          badge.textContent = "در انتظار بازه بعدی";
         }
         detail.textContent = `بعدی: ${upcoming.title} (${upcoming.start})`;
         cd.textContent = fmtDur(upcoming.diff);
       } else {
         badge.className = "status-badge";
         badge.textContent = "پایان بازه‌های امروز";
-        detail.textContent = "تمامی قطاع‌های امروز سپری شده‌اند";
+        detail.textContent = "تمامی بازه‌های امروز سپری شده‌اند";
         cd.textContent = "00:00:00";
       }
     }
 
+    // تقویم زنده اخبار فارکس (Forex Factory)
+    let allWeekEvents = [];
+    let selectedDayFilter = "TODAY";
+    let selectedCurrency = "ALL";
+
+    document.querySelectorAll("#dayFilterGroup .filter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#dayFilterGroup .filter-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        selectedDayFilter = chip.dataset.day;
+        renderForexNews();
+      });
+    });
+
+    document.querySelectorAll("#currFilterGroup .filter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#currFilterGroup .filter-chip").forEach((c) => c.classList.remove("red-active"));
+        chip.classList.add("red-active");
+        selectedCurrency = chip.dataset.curr;
+        renderForexNews();
+      });
+    });
+
+    function isSameLocalDay(d1, d2) {
+      return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
+    }
+
+    function renderForexNews() {
+      const list = document.getElementById("newsList");
+      const now = new Date();
+
+      const filtered = allWeekEvents.filter((ev) => {
+        if (selectedDayFilter === "TODAY" && !isSameLocalDay(ev.dateObj, now)) return false;
+        if (selectedCurrency !== "ALL" && ev.currency !== selectedCurrency) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-box">برای فیلتر انتخاب‌شده (${selectedDayFilter === "TODAY" ? "امروز" : "کل هفته"} / ${selectedCurrency}) رویدادی ثبت نشده است.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((item) => {
+        const isHigh = item.impact === "High";
+        const isMed = item.impact === "Medium";
+        const isPassed = item.dateObj.getTime() < now.getTime();
+        const localTime = item.dateObj.toTimeString().slice(0, 5);
+        const localDay = item.dateObj.toLocaleDateString("fa-IR", { weekday: "short", month: "short", day: "numeric" });
+        return `
+          <div class="news-item ${isHigh ? "" : isMed ? "med" : "low"} ${isPassed ? "passed" : ""}">
+            <div class="news-top">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="curr-tag">${item.currency}</span>
+                <span style="font-size:0.74rem; color:#cbd5e1;">${localDay} — <strong>${localTime}</strong></span>
+              </div>
+              <span class="${isHigh ? "impact-high" : isMed ? "impact-med" : "impact-low"}">${isHigh ? "🔴 High" : isMed ? "🟡 Medium" : "⚪ Low"}</span>
+            </div>
+            <div class="news-title">${item.title}</div>
+            <div class="news-metrics">
+              <span>Forecast: <strong>${item.forecast || "-"}</strong></span>
+              <span>Previous: <strong>${item.previous || "-"}</strong></span>
+              <span>${isPassed ? "✔ منتشر شده" : "⏳ در پیش رو"}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function fetchViaProxies() {
+      const targetUrl = "https://nfs.faireconomy.media/ff_calendar_thisweek.json";
+      const endpoints = [
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+        `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
+        targetUrl
+      ];
+      for (const url of endpoints) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 9000);
+          const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) return data;
+        } catch (e) {}
+      }
+      throw new Error("All CORS proxies failed");
+    }
+
+    async function loadLiveForexFeed() {
+      const statusEl = document.getElementById("newsFeedStatus");
+      statusEl.textContent = "⏳ در حال دریافت اخبار واقعی از Forex Factory...";
+      try {
+        const raw = await fetchViaProxies();
+        allWeekEvents = raw.map((ev) => {
+          const d = new Date(ev.date);
+          return {
+            currency: ev.country || "ALL",
+            impact: ev.impact || "Low",
+            title: ev.title || "Economic Event",
+            dateObj: isNaN(d.getTime()) ? new Date() : d,
+            forecast: ev.forecast || "-",
+            previous: ev.previous || "-"
+          };
+        }).filter((ev) => ["USD", "EUR", "GBP", "JPY", "CAD", "AUD", "CHF"].includes(ev.currency))
+          .sort((a, b) => a.dateObj - b.dateObj);
+
+        const now = new Date();
+        const todayCount = allWeekEvents.filter((ev) => isSameLocalDay(ev.dateObj, now)).length;
+        statusEl.innerHTML = `✅ تقویم زنده متصل شد | رویدادهای امروز: <strong>${todayCount}</strong> مورد (کل هفته: ${allWeekEvents.length} مورد)`;
+      } catch (err) {
+        allWeekEvents = [];
+        statusEl.innerHTML = `⚠️ دریافت فید زنده به دلیل محدودیت اینترنت ناموفق بود. دکمه <strong>«دریافت اخبار زنده»</strong> را بزنید.`;
+      }
+      renderForexNews();
+    }
+
+    document.getElementById("refreshNewsBtn").addEventListener("click", loadLiveForexFeed);
+
     drawDialTicks();
     updateClock();
     setInterval(updateClock, 1000);
+    loadLiveForexFeed();
   </script>
 </body>
 </html>
