@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <title>ویجت ساعت استراتژی زمانی پورصمدی</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: #111827;
+      --panel-2: #1a2234;
+      --border: #263248;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f59e0b;
+      --cyan: #06b6d4;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      overscroll-behavior: none;
+    }
+
+    /* حالت عادی و حالت ویجت جمع‌وجور (Compact Widget Mode) */
+    body.widget-mode {
+      background: transparent;
+    }
+
+    body.widget-mode .topbar,
+    body.widget-mode .manage-section,
+    body.widget-mode .legend {
+      display: none !important;
+    }
+
+    body.widget-mode .app {
+      padding: 4px;
+      max-width: 360px;
+    }
+
+    body.widget-mode .clock-stage {
+      margin: 0;
+      padding: 10px 8px;
+      border-radius: 22px;
+      border: 1.5px solid #334155;
+      background: rgba(9, 13, 22, 0.94);
+    }
+
+    body.widget-mode .clock-wrapper {
+      max-width: 240px;
+    }
+
+    body.widget-mode .status-strip {
+      margin-top: 8px;
+      padding: 7px 10px;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 10px 12px 50px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: #0284c7;
+      border-color: #0ea5e9;
+      color: #fff;
+    }
+
+    .btn.active-sound {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--green);
+      color: #34d399;
+    }
+
+    .btn.danger {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--red);
+      color: #f87171;
+    }
+
+    .clock-stage {
+      background: radial-gradient(circle at center, #141e33 0%, #0b101d 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .widget-toggle-fab {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 10;
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+
+    .clock-wrapper {
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 1 / 1;
+      position: relative;
+    }
+
+    svg#analogClock {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .status-strip {
+      width: 100%;
+      margin-top: 10px;
+      background: rgba(9, 13, 22, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--muted);
+      display: inline-block;
+    }
+
+    .status-badge.live {
+      background: rgba(16, 185, 129, 0.25);
+      color: #34d399;
+    }
+
+    .status-badge.soon {
+      background: rgba(245, 158, 11, 0.25);
+      color: #fbbf24;
+    }
+
+    .timer-digits {
+      font-family: monospace;
+      font-size: 1.1rem;
+      font-weight: 800;
+      direction: ltr;
+      color: var(--gold);
+    }
+
+    .legend {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr 0.9fr auto;
+      gap: 7px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .form-grid button { grid-column: span 2; }
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 9px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-family: inherit;
+    }
+
+    .slot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .slot-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      gap: 8px;
+    }
+
+    .slot-item.is-active {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .slot-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slot-color-bar {
+      width: 5px;
+      height: 28px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="title-group">
+        <h1>ساعت زمانی پورصمدی (ویجت)</h1>
+        <p id="modeSubText">آماده تبدیل به ویجت اندروید + هشدار شروع بازه</p>
+      </div>
+      <div class="controls-row">
+        <button id="modeToggleBtn" class="btn" type="button">۲۴ ساعته</button>
+        <button id="soundBtn" class="btn" type="button">🔕 زنگ خاموش</button>
+        <button id="notifBtn" class="btn" type="button">🔔 مجوز اعلان</button>
+        <button id="testAlertBtn" class="btn primary" type="button">تست هشدار</button>
+      </div>
+    </div>
+
+    <div class="clock-stage">
+      <button id="widgetModeBtn" class="widget-toggle-fab" type="button">حالت ویجت</button>
+
+      <div class="clock-wrapper">
+        <svg id="analogClock" viewBox="0 0 400 400">
+          <defs>
+            <radialGradient id="dialGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#182338" />
+              <stop offset="85%" stop-color="#0d1424" />
+              <stop offset="100%" stop-color="#070b14" />
+            </radialGradient>
+          </defs>
+
+          <circle cx="200" cy="200" r="192" fill="#1e293b" stroke="#334155" stroke-width="2" />
+          <circle cx="200" cy="200" r="182" fill="url(#dialGrad)" stroke="#263248" stroke-width="2" />
+
+          <g id="sectorsLayer"></g>
+
+          <circle cx="200" cy="200" r="126" fill="rgba(9, 13, 22, 0.76)" stroke="#1e293b" stroke-width="1.5" />
+          <g id="ticksLayer"></g>
+
+          <rect x="136" y="232" width="128" height="32" rx="7" fill="#090d16" stroke="#263248" stroke-width="1.2" />
+          <text id="innerDigitalTime" x="200" y="253" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="16" font-weight="bold">--:--:--</text>
+          <text x="200" y="148" text-anchor="middle" fill="#64748b" font-size="11" font-weight="bold">POURSAMADI TIME</text>
+
+          <g id="handsLayer">
+            <line id="hourHand" x1="200" y1="212" x2="200" y2="112" stroke="#f8fafc" stroke-width="6.5" stroke-linecap="round" />
+            <line id="minuteHand" x1="200" y1="216" x2="200" y2="74" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
+            <line id="secondHand" x1="200" y1="226" x2="200" y2="56" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="200" cy="200" r="7" fill="#f59e0b" stroke="#090d16" stroke-width="2" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot" style="background:#10b981;"></i> بازه فعال</span>
+        <span><i class="dot" style="background:#0ea5e9;"></i> بازه تعریف‌شده</span>
+        <span><i class="dot" style="background:#f59e0b;"></i> هشدار ۵ دقیقه قبل</span>
+      </div>
+
+      <div class="status-strip">
+        <div>
+          <span id="statusBadge" class="status-badge">خارج از بازه</span>
+          <div id="statusDetail" style="font-size:0.78rem; color:#cbd5e1; margin-top:3px;">در انتظار شروع بازه بعدی</div>
+        </div>
+        <div style="text-align:left;">
+          <div style="font-size:0.68rem; color:var(--muted);">شمارش معکوس</div>
+          <div id="countdownVal" class="timer-digits">00:00:00</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="manage-section">
+      <div class="card">
+        <div class="card-title">
+          <span>افزودن قطاع زمانی به ساعت</span>
+          <button id="resetBtn" class="btn" type="button" style="padding:4px 8px; font-size:0.72rem;">پیش‌فرض‌ها</button>
+        </div>
+        <div class="form-grid">
+          <input id="slotTitle" type="text" placeholder="نام بازه (مثلاً لندن)" />
+          <input id="slotStart" type="time" value="12:00" />
+          <input id="slotEnd" type="time" value="13:30" />
+          <select id="slotColor">
+            <option value="#0ea5e9">آبی فیروزه‌ای</option>
+            <option value="#10b981">سبز زمردی</option>
+            <option value="#f59e0b">طلایی</option>
+            <option value="#a855f7">بنفش</option>
+          </select>
+          <button id="addBtn" class="btn primary" type="button">+ افزودن</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>بازه‌های روی صفحه ساعت</span></div>
+        <div id="slotList" class="slot-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // پشتیبانی از پارامتر ?widget=1 برای بارگذاری مستقیم در حالت ویجت اندروید
+    if (new URLSearchParams(window.location.search).get("widget") === "1") {
+      document.body.classList.add("widget-mode");
+    }
+
+    document.getElementById("widgetModeBtn").addEventListener("click", function () {
+      document.body.classList.toggle("widget-mode");
+      this.textContent = document.body.classList.contains("widget-mode") ? "خروج از ویجت" : "حالت ویجت";
+    });
+
+    const defaultWindows = [
+      { id: 1, title: "بازه سشن لندن", start: "11:30", end: "13:00", color: "#0ea5e9" },
+      { id: 2, title: "بازه میانی اروپا", start: "14:30", end: "15:30", color: "#a855f7" },
+      { id: 3, title: "همپوشانی لندن و نیویورک", start: "16:30", end: "18:30", color: "#10b981" },
+      { id: 4, title: "بازه پایانی نیویورک", start: "21:00", end: "22:30", color: "#f59e0b" }
+    ];
+
+    let windows = JSON.parse(JSON.stringify(defaultWindows));
+    let is24HourDial = true;
+    let soundOn = false;
+    const firedAlerts = new Set();
+
+    function toSec(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 3600 + m * 60;
+    }
+
+    function fmtDur(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    // زنگ هشدار چندنغمه‌ای + ویبره گوشی
+    function triggerAlarm(title, bodyText, isMainStart = true) {
+      if (navigator.vibrate) {
+        navigator.vibrate(isMainStart ? [300, 120, 300, 120, 450] : [200, 100, 200]);
+      }
+
+      if (soundOn) {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const notes = isMainStart ? [880, 1108, 1318] : [660, 880];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.value = freq;
+            const startAt = ctx.currentTime + idx * 0.18;
+            gain.gain.setValueAtTime(0.22, startAt);
+            gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(startAt);
+            osc.stop(startAt + 0.26);
+          });
+        } catch (e) {}
+      }
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(title, {
+            body: bodyText,
+            tag: "poursamadi-time-alert",
+            renotify: true
+          });
+        } catch (e) {}
+      }
+    }
+
+    document.getElementById("soundBtn").addEventListener("click", function () {
+      soundOn = !soundOn;
+      this.textContent = soundOn ? "🔔 زنگ روشن" : "🔕 زنگ خاموش";
+      this.className = soundOn ? "btn active-sound" : "btn";
+      if (soundOn) triggerAlarm("تست زنگ هشدار", "زنگ شروع بازه‌های زمانی فعال شد", false);
+    });
+
+    document.getElementById("notifBtn").addEventListener("click", async function () {
+      if (!("Notification" in window)) return;
+      const perm = await Notification.requestPermission();
+      if (perm === "granted") {
+        this.textContent = "✅ اعلان فعال";
+        this.className = "btn active-sound";
+      }
+    });
+
+    document.getElementById("testAlertBtn").addEventListener("click", () => {
+      const prev = soundOn;
+      soundOn = true;
+      triggerAlarm("⏰ شروع بازه معاملاتی", "عقربه وارد قطاع زمانی پورصمدی شد!", true);
+      soundOn = prev;
+    });
+
+    document.getElementById("modeToggleBtn").addEventListener("click", function () {
+      is24HourDial = !is24HourDial;
+      this.textContent = is24HourDial ? "۲۴ ساعته" : "۱۲ ساعته";
+      drawDialTicks();
+      updateClock();
+    });
+
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = ((angleDeg - 90) * Math.PI) / 180.0;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+
+    function describeSector(cx, cy, rOuter, rInner, startAngle, endAngle) {
+      let sweep = endAngle - startAngle;
+      if (sweep < 0) sweep += 360;
+      if (sweep === 0) return "";
+      const largeArc = sweep > 180 ? 1 : 0;
+      const p1 = polarToCartesian(cx, cy, rOuter, startAngle);
+      const p2 = polarToCartesian(cx, cy, rOuter, endAngle);
+      const p3 = polarToCartesian(cx, cy, rInner, endAngle);
+      const p4 = polarToCartesian(cx, cy, rInner, startAngle);
+      return `M ${p1.x} ${p1.y} A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${p2.x} ${p2.y} L ${p3.x} ${p3.y} A ${rInner} ${rInner} 0 ${largeArc} 0 ${p4.x} ${p4.y} Z`;
+    }
+
+    function drawDialTicks() {
+      const layer = document.getElementById("ticksLayer");
+      layer.innerHTML = "";
+      const totalHours = is24HourDial ? 24 : 12;
+      const totalTicks = is24HourDial ? 48 : 60;
+
+      for (let i = 0; i < totalTicks; i++) {
+        const angle = (i / totalTicks) * 360;
+        const isMajor = is24HourDial ? i % 2 === 0 : i % 5 === 0;
+        const p1 = polarToCartesian(200, 200, isMajor ? 166 : 173, angle);
+        const p2 = polarToCartesian(200, 200, 180, angle);
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", p1.x);
+        line.setAttribute("y1", p1.y);
+        line.setAttribute("x2", p2.x);
+        line.setAttribute("y2", p2.y);
+        line.setAttribute("stroke", isMajor ? "#94a3b8" : "#334155");
+        line.setAttribute("stroke-width", isMajor ? "2" : "1");
+        layer.appendChild(line);
+      }
+
+      for (let h = 0; h < totalHours; h++) {
+        const angle = (h / totalHours) * 360;
+        const label = is24HourDial ? String(h).padStart(2, "0") : String(h === 0 ? 12 : h);
+        const pos = polarToCartesian(200, 200, 150, angle);
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.setAttribute("x", pos.x);
+        txt.setAttribute("y", pos.y + 4);
+        txt.setAttribute("text-anchor", "middle");
+        txt.setAttribute("fill", h % 3 === 0 ? "#f8fafc" : "#94a3b8");
+        txt.setAttribute("font-size", is24HourDial ? "10.5" : "13");
+        txt.setAttribute("font-weight", h % 3 === 0 ? "bold" : "normal");
+        txt.setAttribute("font-family", "monospace");
+        txt.textContent = label;
+        layer.appendChild(txt);
+      }
+    }
+
+    function secToAngle(sec) {
+      return is24HourDial ? ((sec % 86400) / 86400) * 360 : ((sec % 43200) / 43200) * 360;
+    }
+
+    function renderSectors(nowSec) {
+      const sectorsLayer = document.getElementById("sectorsLayer");
+      sectorsLayer.innerHTML = "";
+      windows.forEach((w) => {
+        const sSec = toSec(w.start);
+        const eSec = toSec(w.end);
+        const isLive = nowSec >= sSec && nowSec <= eSec;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", describeSector(200, 200, 180, 128, secToAngle(sSec), secToAngle(eSec)));
+        path.setAttribute("fill", isLive ? "#10b981" : w.color);
+        path.setAttribute("fill-opacity", isLive ? "0.45" : "0.24");
+        path.setAttribute("stroke", isLive ? "#34d399" : w.color);
+        path.setAttribute("stroke-width", isLive ? "2" : "1");
+        sectorsLayer.appendChild(path);
+      });
+    }
+
+    function renderSlotList(nowSec) {
+      const list = document.getElementById("slotList");
+      const sorted = [...windows].sort((a, b) => toSec(a.start) - toSec(b.start));
+      list.innerHTML = sorted.map((w) => {
+        const active = nowSec >= toSec(w.start) && nowSec <= toSec(w.end);
+        return `
+          <div class="slot-item ${active ? "is-active" : ""}">
+            <div class="slot-info">
+              <div class="slot-color-bar" style="background:${active ? "#10b981" : w.color};"></div>
+              <div>
+                <div style="font-weight:700; font-size:0.84rem;">${w.title} ${active ? "🟢" : ""}</div>
+                <div style="font-size:0.74rem; color:var(--muted); direction:ltr; text-align:right;">${w.start} - ${w.end}</div>
+              </div>
+            </div>
+            <button class="btn danger" type="button" onclick="removeSlot(${w.id})">حذف</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.removeSlot = function (id) {
+      windows = windows.filter((w) => w.id !== id);
+      updateClock();
+    };
+
+    document.getElementById("addBtn").addEventListener("click", () => {
+      const title = document.getElementById("slotTitle").value.trim() || "بازه زمانی";
+      const start = document.getElementById("slotStart").value;
+      const end = document.getElementById("slotEnd").value;
+      const color = document.getElementById("slotColor").value;
+      if (!start || !end) return;
+      windows.push({ id: Date.now(), title, start, end, color });
+      document.getElementById("slotTitle").value = "";
+      updateClock();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      windows = JSON.parse(JSON.stringify(defaultWindows));
+      updateClock();
+    });
+
+    function updateClock() {
+      const now = new Date();
+      const h = now.getHours();
+      const m = now.getMinutes();
+      const s = now.getSeconds();
+      const nowSec = h * 3600 + m * 60 + s;
+      const dayKey = now.toDateString();
+
+      document.getElementById("innerDigitalTime").textContent = now.toTimeString().slice(0, 8);
+
+      const hourAngle = is24HourDial
+        ? ((nowSec % 86400) / 86400) * 360
+        : (((h % 12) * 3600 + m * 60 + s) / 43200) * 360;
+      const minAngle = ((m * 60 + s) / 3600) * 360;
+      const secAngle = (s / 60) * 360;
+
+      document.getElementById("hourHand").setAttribute("transform", `rotate(${hourAngle} 200 200)`);
+      document.getElementById("minuteHand").setAttribute("transform", `rotate(${minAngle} 200 200)`);
+      document.getElementById("secondHand").setAttribute("transform", `rotate(${secAngle} 200 200)`);
+
+      renderSectors(nowSec);
+      renderSlotList(nowSec);
+
+      const badge = document.getElementById("statusBadge");
+      const detail = document.getElementById("statusDetail");
+      const cd = document.getElementById("countdownVal");
+
+      const activeWin = windows.find((w) => nowSec >= toSec(w.start) && nowSec <= toSec(w.end));
+      if (activeWin) {
+        badge.className = "status-badge live";
+        badge.textContent = "بازه فعال است";
+        detail.textContent = `${activeWin.title} (${activeWin.start} تا ${activeWin.end})`;
+        cd.textContent = fmtDur(toSec(activeWin.end) - nowSec);
+
+        const startKey = `start-${activeWin.id}-${dayKey}`;
+        if (!firedAlerts.has(startKey)) {
+          firedAlerts.add(startKey);
+          triggerAlarm(`⏰ شروع ${activeWin.title}`, `بازه زمانی از ${activeWin.start} تا ${activeWin.end} آغاز شد.`, true);
+        }
+        return;
+      }
+
+      const upcoming = windows
+        .map((w) => ({ ...w, diff: toSec(w.start) - nowSec }))
+        .filter((w) => w.diff > 0)
+        .sort((a, b) => a.diff - b.diff)[0];
+
+      if (upcoming) {
+        if (upcoming.diff <= 300) {
+          badge.className = "status-badge soon";
+          badge.textContent = "کمتر از ۵ دقیقه تا شروع";
+          const preKey = `pre-${upcoming.id}-${dayKey}`;
+          if (!firedAlerts.has(preKey)) {
+            firedAlerts.add(preKey);
+            triggerAlarm(`⏳ ۵ دقیقه تا ${upcoming.title}`, `آماده بررسی چارت در ساعت ${upcoming.start} باشید.`, false);
+          }
+        } else {
+          badge.className = "status-badge";
+          badge.textContent = "در انتظار قطاع بعدی";
+        }
+        detail.textContent = `بعدی: ${upcoming.title} (${upcoming.start})`;
+        cd.textContent = fmtDur(upcoming.diff);
+      } else {
+        badge.className = "status-badge";
+        badge.textContent = "پایان بازه‌های امروز";
+        detail.textContent = "تمامی قطاع‌های امروز سپری شده‌اند";
+        cd.textContent = "00:00:00";
+      }
+    }
+
+    drawDialTicks();
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
