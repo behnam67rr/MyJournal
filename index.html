@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ساعت زمانی" />
+  <link rel="manifest" href="./manifest.json" />
   <link id="dynamicFavicon" rel="icon" type="image/png" />
   <link id="dynamicAppleIcon" rel="apple-touch-icon" />
   <title>ساعت زمانی پورصمدی + حلقه سشن‌های بازار (Market Clock)</title>
@@ -72,6 +73,14 @@
       padding: 7px 10px;
     }
 
+    .gold-panel { background:linear-gradient(135deg,#241a08,#111827 65%); border:1px solid #8a641d; border-radius:14px; padding:12px; margin:0 0 10px; }
+    .gold-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    .gold-metric { background:rgba(9,13,22,.72); border:1px solid #3b3425; border-radius:10px; padding:9px; min-width:0; }
+    .gold-metric small { display:block; color:#cbd5e1; font-size:.68rem; margin-bottom:4px; }
+    .gold-metric strong { color:#fbbf24; font-size:.85rem; overflow-wrap:anywhere; }
+    .gold-note { color:#cbd5e1; font-size:.7rem; margin-top:9px; line-height:1.7; }
+    .settings-note { font-size:.72rem; color:var(--muted); margin-top:7px; }
+    @media(max-width:420px){ .gold-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
     .app {
       max-width: 740px;
       margin: 0 auto;
@@ -504,6 +513,7 @@
         <button id="testAlertBtn" class="btn primary" type="button">تست هشدار</button>
         <button id="installAppBtn" class="btn primary" type="button" style="display:none;">📲 نصب اپ</button>
       </div>
+      <p class="settings-note" id="timezoneLabel" style="width:100%;margin:0;">زمان سشن‌ها بر اساس منطقه زمانی واقعی بازار و ساعت دستگاه نمایش داده می‌شود.</p>
     </div>
 
     <div class="clock-stage">
@@ -576,6 +586,19 @@
         </div>
       </div>
     </div>
+
+    <section class="gold-panel" aria-label="پنل اختصاصی طلا">
+      <div style="font-weight:800;color:#fbbf24;margin-bottom:9px;">🥇 پنل معاملاتی XAUUSD</div>
+      <div class="gold-grid">
+        <div class="gold-metric"><small>وضعیت هم‌پوشانی لندن / نیویورک</small><strong id="overlapStatus">در حال محاسبه…</strong></div>
+        <div class="gold-metric"><small>سشن‌های فعال</small><strong id="activeSessionsGold">—</strong></div>
+        <div class="gold-metric"><small>نزدیک‌ترین خبر مهم USD</small><strong id="nextUsdNews">در انتظار تقویم</strong></div>
+        <div class="gold-metric"><small>شمارش تا خبر مهم</small><strong id="usdNewsCountdown" dir="ltr">--:--:--</strong></div>
+        <div class="gold-metric"><small>منطقه زمانی دستگاه</small><strong id="deviceTimezone">—</strong></div>
+        <div class="gold-metric"><small>وضعیت اعلان</small><strong id="notificationStatus">بررسی نشده</strong></div>
+      </div>
+      <div class="gold-note">این پنل زمان‌بندی سشن‌ها و اخبار را نشان می‌دهد و سیگنال خرید/فروش یا توصیه سرمایه‌گذاری صادر نمی‌کند. ساعت‌های بازه پورصمدی همچنان بر اساس ساعت محلی دستگاه هستند.</div>
+    </section>
 
     <div class="main-tabs">
       <button class="tab-btn active" data-panel="slots" type="button">⏰ بازه‌های زمانی پورصمدی</button>
@@ -731,15 +754,9 @@
         ]
       };
 
-      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
-      const manifestLink = document.createElement("link");
-      manifestLink.rel = "manifest";
-      manifestLink.href = URL.createObjectURL(manifestBlob);
-      document.head.appendChild(manifestLink);
-
-      if ("serviceWorker" in navigator) {
-        const swCode = "self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(clients.claim()));self.addEventListener('fetch',e=>{});";
-        navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: "application/javascript" }))).catch(() => {});
+      // PWA از فایل‌های واقعی روی همان دامنه استفاده می‌کند؛ Service Worker با Blob قابل اتکا نیست.
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        navigator.serviceWorker.register("./sw.js").catch((err) => console.warn("Service Worker registration failed", err));
       }
 
       let deferredInstallPrompt = null;
@@ -794,6 +811,7 @@
       {
         name: "لندن (London)",
         shortName: "LDN",
+        timezone: "Europe/London", open: "08:00", close: "17:00",
         start: "11:30",
         end: "20:30",
         color: "#3b82f6",
@@ -803,6 +821,7 @@
       {
         name: "نیویورک (New York)",
         shortName: "NYC",
+        timezone: "America/New_York", open: "08:00", close: "17:00",
         start: "16:30",
         end: "01:30",
         color: "#f59e0b",
@@ -812,6 +831,7 @@
       {
         name: "توکیو / آسیا (Tokyo)",
         shortName: "TYO",
+        timezone: "Asia/Tokyo", open: "09:00", close: "18:00",
         start: "03:30",
         end: "12:30",
         color: "#a855f7",
@@ -820,9 +840,50 @@
       }
     ];
 
-    let windows = JSON.parse(JSON.stringify(defaultStrategyWindows));
-    let soundOn = false;
+    const SETTINGS_KEY = "poursamadiXauSettingsV2";
+    let savedSettings = {};
+    try { savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); } catch (_) {}
+    let windows = Array.isArray(savedSettings.windows) ? savedSettings.windows : JSON.parse(JSON.stringify(defaultStrategyWindows));
+    let soundOn = !!savedSettings.soundOn;
     const firedAlerts = new Set();
+    let clockInitialized = false;
+    let previousActiveWindowIds = new Set();
+    let lastNewsAlertKeys = new Set();
+    const deviceTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Local";
+    document.getElementById("deviceTimezone").textContent = deviceTimeZone;
+    document.getElementById("timezoneLabel").textContent = `منطقه زمانی دستگاه: ${deviceTimeZone} | سشن‌ها با تغییر ساعت تابستانی لندن و نیویورک خودکار تنظیم می‌شوند.`;
+
+    function saveSettings() {
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ windows, soundOn })); } catch (_) {}
+    }
+
+    function zonedParts(date, timeZone) {
+      const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23" }).formatToParts(date);
+      const out = {}; parts.forEach(p => { if (p.type !== "literal") out[p.type] = Number(p.value); }); return out;
+    }
+    function zonedWallTimeToDate(parts, timeZone) {
+      const desired = Date.UTC(parts.year, parts.month-1, parts.day, parts.hour||0, parts.minute||0, parts.second||0);
+      let guess = desired;
+      for (let i=0;i<4;i++) {
+        const z = zonedParts(new Date(guess), timeZone);
+        const represented = Date.UTC(z.year,z.month-1,z.day,z.hour,z.minute,z.second);
+        guess += desired - represented;
+      }
+      return new Date(guess);
+    }
+    function dateToLocalHHMM(date) { return `${String(date.getHours()).padStart(2,"0")}:${String(date.getMinutes()).padStart(2,"0")}`; }
+    function updateSessionClock(now) {
+      marketSessions.forEach(sess => {
+        const z = zonedParts(now, sess.timezone);
+        const startParts = {year:z.year,month:z.month,day:z.day,hour:Number(sess.open.slice(0,2)),minute:Number(sess.open.slice(3,5)),second:0};
+        const endParts = {year:z.year,month:z.month,day:z.day,hour:Number(sess.close.slice(0,2)),minute:Number(sess.close.slice(3,5)),second:0};
+        const startDate = zonedWallTimeToDate(startParts, sess.timezone);
+        const endDate = zonedWallTimeToDate(endParts, sess.timezone);
+        if (endDate <= startDate) endDate.setDate(endDate.getDate()+1);
+        sess.start = dateToLocalHHMM(startDate); sess.end = dateToLocalHHMM(endDate);
+        sess.isOpen = now >= startDate && now < endDate;
+      });
+    }
 
     function toSec(hhmm) {
       const [h, m] = hhmm.split(":").map(Number);
@@ -881,7 +942,9 @@
 
       if ("Notification" in window && Notification.permission === "granted") {
         try {
-          new Notification(title, { body: bodyText, tag: "poursamadi-time-alert", renotify: true });
+          if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.ready.then(reg => reg.showNotification(title, { body: bodyText, tag: "poursamadi-time-alert", renotify: true, icon:"./icon.svg" })).catch(() => {});
+          } else new Notification(title, { body: bodyText, tag: "poursamadi-time-alert", renotify: true });
         } catch (e) {}
       }
     }
@@ -890,6 +953,7 @@
       soundOn = !soundOn;
       this.textContent = soundOn ? "🔔 زنگ روشن" : "🔕 زنگ خاموش";
       this.className = soundOn ? "btn active-sound" : "btn";
+      saveSettings();
       if (soundOn) triggerAlarm("تست زنگ هشدار", "زنگ شروع بازه‌های زمانی فعال شد", false);
     });
 
@@ -898,8 +962,9 @@
       const perm = await Notification.requestPermission();
       if (perm === "granted") {
         this.textContent = "✅ اعلان فعال";
+        document.getElementById("notificationStatus").textContent = "فعال در زمان اجرای برنامه";
         this.className = "btn active-sound";
-      }
+      } else { document.getElementById("notificationStatus").textContent = perm === "denied" ? "مسدود" : "فعال نشده"; }
     });
 
     document.getElementById("testAlertBtn").addEventListener("click", () => {
@@ -973,7 +1038,7 @@
       marketSessions.forEach((sess) => {
         const sAngle = secToAngle24(toSec(sess.start));
         const eAngle = secToAngle24(toSec(sess.end));
-        const isOpen = isTimeInRange(nowSec, sess.start, sess.end);
+        const isOpen = typeof sess.isOpen === "boolean" ? sess.isOpen : isTimeInRange(nowSec, sess.start, sess.end);
 
         // رینگ پس‌زمینه کم‌رنگ کل دایره برای تفکیک مسیر هر سشن
         const track = document.createElementNS("http://www.w3.org/2000/svg", "circle");
@@ -1014,12 +1079,12 @@
 
       // نمایش چیپ‌های وضعیت باز/بسته بودن سشن‌ها زیر ساعت
       const chipsBox = document.getElementById("sessionChips");
-      const openList = marketSessions.filter((s) => isTimeInRange(nowSec, s.start, s.end));
+      const openList = marketSessions.filter((s) => typeof s.isOpen === "boolean" ? s.isOpen : isTimeInRange(nowSec, s.start, s.end));
       const isLdnNycOverlap = openList.some((s) => s.shortName === "LDN") && openList.some((s) => s.shortName === "NYC");
 
       chipsBox.innerHTML = marketSessions
         .map((s) => {
-          const open = isTimeInRange(nowSec, s.start, s.end);
+          const open = typeof s.isOpen === "boolean" ? s.isOpen : isTimeInRange(nowSec, s.start, s.end);
           return `<span class="sess-chip ${open ? "open" : ""}" style="${open ? `box-shadow:0 0 8px ${s.color}55;` : ""}">
             <i class="dot" style="background:${s.color};"></i> ${s.name}: ${open ? "باز" : "بسته"}
           </span>`;
@@ -1045,6 +1110,8 @@
       });
     }
 
+    function escapeHTML(value) { return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
+
     function renderSlotList(nowSec) {
       const list = document.getElementById("slotList");
       const sorted = [...windows].sort((a, b) => toSec(a.start) - toSec(b.start));
@@ -1055,7 +1122,7 @@
             <div class="slot-info">
               <div class="slot-color-bar" style="background:${active ? "#10b981" : w.color};"></div>
               <div>
-                <div style="font-weight:700; font-size:0.84rem;">${w.title} ${active ? "🟢" : ""}</div>
+                <div style="font-weight:700; font-size:0.84rem;">${escapeHTML(w.title)} ${active ? "🟢" : ""}</div>
                 <div style="font-size:0.74rem; color:var(--muted); direction:ltr; text-align:right;">${w.start} - ${w.end}</div>
               </div>
             </div>
@@ -1067,7 +1134,7 @@
 
     window.removeSlot = function (id) {
       windows = windows.filter((w) => w.id !== id);
-      updateClock();
+      saveSettings(); updateClock();
     };
 
     document.getElementById("addBtn").addEventListener("click", () => {
@@ -1078,16 +1145,17 @@
       if (!start || !end) return;
       windows.push({ id: Date.now(), title, start, end, color });
       document.getElementById("slotTitle").value = "";
-      updateClock();
+      saveSettings(); updateClock();
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
       windows = JSON.parse(JSON.stringify(defaultStrategyWindows));
-      updateClock();
+      saveSettings(); updateClock();
     });
 
     function updateClock() {
       const now = new Date();
+      updateSessionClock(now);
       const h = now.getHours();
       const m = now.getMinutes();
       const s = now.getSeconds();
@@ -1107,6 +1175,7 @@
       renderStrategySectors(nowSec);
       renderMarketSessions(nowSec);
       renderSlotList(nowSec);
+      updateGoldPanel();
 
       const badge = document.getElementById("statusBadge");
       const detail = document.getElementById("statusDetail");
@@ -1120,12 +1189,15 @@
         cd.textContent = fmtDur(getRemainingInRange(nowSec, activeWin.end));
 
         const startKey = `start-${activeWin.id}-${dayKey}`;
-        if (!firedAlerts.has(startKey)) {
+        if (clockInitialized && !previousActiveWindowIds.has(activeWin.id) && !firedAlerts.has(startKey)) {
           firedAlerts.add(startKey);
           triggerAlarm(`⏰ شروع ${activeWin.title}`, `بازه زمانی از ${activeWin.start} تا ${activeWin.end} آغاز شد.`, true);
         }
+        previousActiveWindowIds = new Set(windows.filter(w => isTimeInRange(nowSec,w.start,w.end)).map(w => w.id));
+        clockInitialized = true;
         return;
       }
+      previousActiveWindowIds = new Set();
 
       const upcoming = windows
         .map((w) => ({ ...w, diff: getUntilStart(nowSec, w.start) }))
@@ -1137,7 +1209,8 @@
           badge.className = "status-badge soon";
           badge.textContent = "کمتر از ۵ دقیقه تا شروع";
           const preKey = `pre-${upcoming.id}-${dayKey}`;
-          if (!firedAlerts.has(preKey)) {
+          if (!clockInitialized) firedAlerts.add(preKey); // در لحظه باز شدن صفحه، هشدار گذشته‌نگر صادر نشود
+          else if (!firedAlerts.has(preKey)) {
             firedAlerts.add(preKey);
             triggerAlarm(`⏳ ۵ دقیقه تا ${upcoming.title}`, `آماده بررسی چارت در ساعت ${upcoming.start} باشید.`, false);
           }
@@ -1153,6 +1226,7 @@
         detail.textContent = "تمامی بازه‌های امروز سپری شده‌اند";
         cd.textContent = "00:00:00";
       }
+      clockInitialized = true;
     }
 
     // تقویم زنده اخبار فارکس (Forex Factory)
@@ -1207,20 +1281,40 @@
           <div class="news-item ${isHigh ? "" : isMed ? "med" : "low"} ${isPassed ? "passed" : ""}">
             <div class="news-top">
               <div style="display:flex; align-items:center; gap:6px;">
-                <span class="curr-tag">${item.currency}</span>
+                <span class="curr-tag">${escapeHTML(item.currency)}</span>
                 <span style="font-size:0.74rem; color:#cbd5e1;">${localDay} — <strong>${localTime}</strong></span>
               </div>
               <span class="${isHigh ? "impact-high" : isMed ? "impact-med" : "impact-low"}">${isHigh ? "🔴 High" : isMed ? "🟡 Medium" : "⚪ Low"}</span>
             </div>
-            <div class="news-title">${item.title}</div>
+            <div class="news-title">${escapeHTML(item.title)}</div>
             <div class="news-metrics">
-              <span>Forecast: <strong>${item.forecast || "-"}</strong></span>
-              <span>Previous: <strong>${item.previous || "-"}</strong></span>
+              <span>Forecast: <strong>${escapeHTML(item.forecast || "-")}</strong></span>
+              <span>Previous: <strong>${escapeHTML(item.previous || "-")}</strong></span>
               <span>${isPassed ? "✔ منتشر شده" : "⏳ در پیش رو"}</span>
             </div>
           </div>
         `;
       }).join("");
+    }
+
+    function updateGoldPanel() {
+      const now = new Date();
+      const london = marketSessions.find(s => s.shortName === "LDN")?.isOpen;
+      const ny = marketSessions.find(s => s.shortName === "NYC")?.isOpen;
+      const active = marketSessions.filter(s => s.isOpen).map(s => s.shortName);
+      document.getElementById("overlapStatus").textContent = london && ny ? "هم‌پوشانی فعال" : "غیرفعال";
+      document.getElementById("activeSessionsGold").textContent = active.length ? active.join(" + ") : "بازارهای اصلی بسته";
+      const next = allWeekEvents.filter(e => e.currency === "USD" && e.impact === "High" && e.dateObj > now).sort((a,b)=>a.dateObj-b.dateObj)[0];
+      const titleEl = document.getElementById("nextUsdNews");
+      const countEl = document.getElementById("usdNewsCountdown");
+      if (!next) { titleEl.textContent = allWeekEvents.length ? "خبر مهم آتی ثبت نشده" : "در انتظار تقویم"; countEl.textContent = "--:--:--"; return; }
+      titleEl.textContent = next.title;
+      const seconds = Math.max(0, Math.floor((next.dateObj-now)/1000));
+      countEl.textContent = fmtDur(seconds);
+      if (seconds <= 300 && seconds > 0) {
+        const key = `usd-${next.title}-${next.dateObj.toISOString()}`;
+        if (!lastNewsAlertKeys.has(key)) { lastNewsAlertKeys.add(key); triggerAlarm("⚠️ خبر مهم USD نزدیک است", `${next.title} | کمتر از ۵ دقیقه`, false); }
+      }
     }
 
     async function fetchViaProxies() {
@@ -1251,23 +1345,24 @@
         const raw = await fetchViaProxies();
         allWeekEvents = raw.map((ev) => {
           const d = new Date(ev.date);
+          if (!Number.isFinite(d.getTime())) return null;
           return {
             currency: ev.country || "ALL",
             impact: ev.impact || "Low",
             title: ev.title || "Economic Event",
-            dateObj: isNaN(d.getTime()) ? new Date() : d,
+            dateObj: d,
             forecast: ev.forecast || "-",
             previous: ev.previous || "-"
           };
-        }).filter((ev) => ["USD", "EUR", "GBP", "JPY", "CAD", "AUD", "CHF"].includes(ev.currency))
+        }).filter((ev) => ev && ["USD", "EUR", "GBP", "JPY", "CAD", "AUD", "CHF"].includes(ev.currency))
           .sort((a, b) => a.dateObj - b.dateObj);
 
         const now = new Date();
         const todayCount = allWeekEvents.filter((ev) => isSameLocalDay(ev.dateObj, now)).length;
-        statusEl.innerHTML = `✅ تقویم زنده متصل شد | رویدادهای امروز: <strong>${todayCount}</strong> مورد (کل هفته: ${allWeekEvents.length} مورد)`;
+        statusEl.textContent = `✅ تقویم متصل شد | رویدادهای امروز: ${todayCount} مورد (کل هفته: ${allWeekEvents.length} مورد)`;
       } catch (err) {
         allWeekEvents = [];
-        statusEl.innerHTML = `⚠️ دریافت فید زنده به دلیل محدودیت اینترنت ناموفق بود. دکمه <strong>«دریافت اخبار زنده»</strong> را بزنید.`;
+        statusEl.textContent = "⚠️ دریافت فید اخبار ناموفق بود. اتصال اینترنت یا منبع تقویم را بررسی و دوباره تلاش کنید.";
       }
       renderForexNews();
     }
@@ -1278,6 +1373,10 @@
     updateClock();
     setInterval(updateClock, 1000);
     loadLiveForexFeed();
+    setInterval(loadLiveForexFeed, 5 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { updateClock(); loadLiveForexFeed(); } });
+    if (soundOn) { const b=document.getElementById("soundBtn"); b.textContent="🔔 زنگ روشن"; b.className="btn active-sound"; }
+    document.getElementById("notificationStatus").textContent = ("Notification" in window && Notification.permission === "granted") ? "فعال در زمان اجرای برنامه" : "فعال نشده";
   </script>
 </body>
 </html>
